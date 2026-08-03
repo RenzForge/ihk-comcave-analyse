@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IHK-Prüfungen vs. ComCave-Lerninhalte</title>
+  <meta name="description" content="Themen-Analyse: Überschneidung und Lücken zwischen IHK-Prüfungen und ComCave-Lerninhalten." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,560;9..144,650&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --bg-deep: #e7e0d2;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #d4cbba;
+      --card: #faf7f1;
+      --ihk: #b42318;
+      --comcave: #0f6b4c;
+      --info: #1d4e89;
+      --warn: #9a6700;
+      --ok: #0f6b4c;
+      --crit: #9f1239;
+      --radius: 10px;
+      --max: 1080px;
+      --font: "DM Sans", system-ui, sans-serif;
+      --display: "Fraunces", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #efe6d4 0%, transparent 55%),
+        radial-gradient(900px 400px at 100% 0%, #dde8e1 0%, transparent 50%),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    header.hero {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      font-family: var(--display);
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.4rem;
+      line-height: 1.15;
+    }
+    .lede {
+      margin: 0;
+      color: var(--muted);
+      max-width: 46rem;
+      font-size: 0.98rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.85rem;
+      margin: 1.5rem 0 1.75rem;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+    }
+    .stat strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.75rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .stat span {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .stat.ihk strong { color: var(--ihk); }
+    .stat.com strong { color: var(--comcave); }
+    .stat.info strong { color: var(--info); }
+
+    .callout {
+      background: #e8eef6;
+      border: 1px solid #c5d4e8;
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .callout h2 {
+      margin: 0 0 0.65rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .callout ul {
+      margin: 0;
+      padding-left: 1.15rem;
+    }
+    .callout li { margin: 0.35rem 0; color: var(--ink); font-size: 0.94rem; }
+
+    h2.section {
+      font-family: var(--display);
+      font-size: 1.35rem;
+      font-weight: 560;
+      margin: 2rem 0 0.75rem;
+      letter-spacing: -0.01em;
+    }
+    .section-note {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: -0.35rem 0 1rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem 1.25rem;
+    }
+    .card h3 {
+      margin: 0 0 0.85rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .card .caption {
+      margin: 0.65rem 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .chart-box { position: relative; width: 100%; }
+    .chart-box.pie { max-width: 280px; margin: 0 auto; height: 240px; }
+    .chart-box.bar { height: 240px; }
+    .chart-box.hbar { height: 420px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      background: var(--bg-deep);
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: 0; }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .pill.gut { background: #d8f3e7; color: var(--ok); }
+    .pill.ok { background: #e0eaf6; color: var(--info); }
+    .pill.luecke { background: #f8e9c8; color: var(--warn); }
+    .pill.kritisch { background: #fadde5; color: var(--crit); }
+
+    .gap-title {
+      margin: 0 0 0.25rem;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .gap-item + .gap-item { margin-top: 1rem; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
+    .tag {
+      background: var(--bg-deep);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .tag.hot { background: #fadde5; border-color: #f0b6c4; color: var(--crit); }
+    .tag.warn { background: #f8e9c8; border-color: #e8d09a; color: var(--warn); }
+    .tag.info { background: #e0eaf6; border-color: #b8cce4; color: var(--info); }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 800px) {
+      .stats, .grid-2 { grid-template-columns: 1fr 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .stats, .grid-2 { grid-template-columns: 1fr; }
+      .chart-box.hbar { height: 480px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <p class="brand">IHK-Prüfungen vs. ComCave-Lerninhalte</p>
+      <p class="lede">
+        Themen-Analyse aus den RAG-Profilen <strong>ihk_pruefungen</strong> (1.426 Chunks)
+        und <strong>comcave_lerninhalte</strong> (716 Chunks). Keyword-Heuristik auf PDF-Text · Stand August 2026.
+      </p>
+    </header>
+
+    <section class="stats" aria-label="Kennzahlen">
+      <div class="stat ihk"><strong>93</strong><span>IHK-PDFs</span></div>
+      <div class="stat ihk"><strong>1.426</strong><span>IHK-Chunks</span></div>
+      <div class="stat com"><strong>30</strong><span>ComCave-PDFs</span></div>
+      <div class="stat info"><strong>79%</strong><span>Ø Themen-Abdeckung</span></div>
+    </section>
+
+    <section class="callout">
+      <h2>Zentrale Erkenntnisse</h2>
+      <ul>
+        <li>Am häufigsten in IHK-Prüfungen: IT-Sicherheit (65/93 Dokumente), gefolgt von Ausbildungsrecht und Programmierung.</li>
+        <li>Größte Lernlücken vs. ComCave: Softwareentwicklung/UML (38 vs. 1), SQL/Datenbanken (37 vs. 4), Programmierung (50 vs. 6).</li>
+        <li>Starke Überschneidung: Ausbildungsrecht, Wirtschaft/WiSo/BWL, IT-Sicherheit, Linux/Betriebssysteme, Entgelt.</li>
+        <li>Ca. 27 Größengruppen deuten auf doppelte/ähnliche IHK-PDFs hin – Chunk-Zahl ist dadurch aufgebläht.</li>
+      </ul>
+    </section>
+
+    <div class="grid-2">
+      <article class="card">
+        <h3>IHK: Prüfungsarten</h3>
+        <div class="chart-box pie"><canvas id="examPie"></canvas></div>
+        <p class="caption">Klassifikation nach Dateiname (FISI / FIAE / AP1 / WiSo)</p>
+      </article>
+      <article class="card">
+        <h3>ComCave: Lernbereiche</h3>
+        <div class="chart-box pie"><canvas id="learnPie"></canvas></div>
+        <p class="caption">30 PDFs · 3 XLSX nicht indexiert</p>
+      </article>
+    </div>
+
+    <h2 class="section">IHK-Dokumente nach Jahr</h2>
+    <article class="card">
+      <div class="chart-box bar"><canvas id="yearBar"></canvas></div>
+      <p class="caption">Anzahl Dateien mit Jahresangabe im Namen · Peak 2023–2024</p>
+    </article>
+
+    <h2 class="section">Themen-Schwerpunkte &amp; Überschneidung</h2>
+    <p class="section-note">Anzahl Dokumente mit Keyword-Treffer (nicht Seitenanzahl).</p>
+    <article class="card">
+      <div class="chart-box hbar"><canvas id="topicBar"></canvas></div>
+    </article>
+
+    <h2 class="section">Abdeckungsmatrix</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Thema</th>
+          <th>IHK-Docs</th>
+          <th>ComCave-Docs</th>
+          <th>Coverage</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="coverageBody"></tbody>
+    </table>
+    <p class="section-note" style="margin-top:0.6rem">
+      Coverage = min(ComCave-Docs / (0,25 × IHK-Docs), 1) – grobe Heuristik, kein OCR-Korrekturfaktor
+    </p>
+
+    <div class="grid-2" style="margin-top:1.75rem">
+      <article class="card">
+        <h3>Lernlücken <span class="pill kritisch">Priorität</span></h3>
+        <div class="gap-item">
+          <p class="gap-title">Softwareentwicklung / UML</p>
+          <p class="muted">38 IHK-Dokumente vs. 1 ComCave – Use-Cases, Klassendiagramme, Scrum fehlen als Lernstoff.</p>
+        </div>
+        <div class="gap-item">
+          <p class="gap-title">SQL / Datenbanken</p>
+          <p class="muted">37 IHK-Dokumente vs. 4 ComCave – Normalformen, ERM, SELECT/JOIN sind Prüfungsschwerpunkt.</p>
+        </div>
+        <div class="gap-item">
+          <p class="gap-title">Programmierung</p>
+          <p class="muted">50 IHK-Dokumente vs. 6 ComCave – Algorithmen/Code-Aufgaben sind stark unterrepräsentiert.</p>
+        </div>
+        <div class="gap-item">
+          <p class="gap-title">Cloud / Web</p>
+          <p class="muted">44 IHK-Dokumente vs. 6 ComCave – HTTP, APIs, Webserver nur dünn abgedeckt.</p>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Wo ComCave schon trifft <span class="pill gut">Abgedeckt</span></h3>
+        <ul style="margin:0; padding-left:1.1rem">
+          <li>BWL / EBWL (5 Skripte) deckt WiSo-Wirtschaftsthemen gut ab</li>
+          <li>Ausbildungsrecht &amp; duales System sind ComCave-Schwerpunkt und erscheinen oft in Prüfungen</li>
+          <li>EST/Linux (Bodhi-VM) trifft Betriebssystem-Fragen</li>
+          <li>Entgeltabrechnung &amp; Personal overlaps mit WiSo/Sozialversicherung</li>
+        </ul>
+        <p class="muted" style="margin-top:1rem">
+          ComCave ist klar stärker bei Ausbildungsrahmen, BWL/WiSo und Entgelt – schwächer bei
+          entwicklungsnahen Prüfungsthemen (UML, SQL, Code).
+        </p>
+      </article>
+    </div>
+
+    <h2 class="section">Was wird oft wiederholt?</h2>
+    <article class="card">
+      <div class="tags">
+        <span class="tag hot">IT-Sicherheit · 65×</span>
+        <span class="tag hot">Ausbildungsrecht · 55×</span>
+        <span class="tag warn">Programmierung · 50×</span>
+        <span class="tag warn">Netzwerke · 46×</span>
+        <span class="tag info">Hardware · 44×</span>
+        <span class="tag info">Cloud/Web · 44×</span>
+      </div>
+      <p>
+        Netzwerke hat die höchste Keyword-Dichte (1.337 Treffer), IT-Sicherheit die breiteste
+        Dokumentenstreuung. Beides lohnt gezieltes Üben über alle Prüfungsteile hinweg.
+      </p>
+      <p class="muted">
+        Hinweis: 27 ähnliche Dateigruppen in den IHK-Downloads – Wiederholungszähler sind teils durch Duplikate überhöht.
+      </p>
+    </article>
+
+    <footer>
+      Methode: Textsuche mit Themen-Dictionaries auf Markdown-Extrakten. Gescannte PDFs ohne brauchbaren Text
+      sind unterrepräsentiert. Excel-Dateien im ComCave-Ordner sind nicht indexiert.
+      · Seite generiert aus der Cursor-Canvas-Analyse.
+    </footer>
+  </div>
+
+  <script>
+    const palette = ["#0f6b4c", "#1d4e89", "#9a6700", "#b42318", "#5c564c", "#0e7490"];
+
+    const coverage = [
+      ["IT-Sicherheit", "65", "17", "100%", "gut"],
+      ["Ausbildungsrecht / duales System", "55", "16", "100%", "gut"],
+      ["Programmierung", "50", "6", "48%", "Lücke"],
+      ["Netzwerke / TCP-IP", "46", "11", "96%", "gut"],
+      ["Hardware / PC", "44", "9", "82%", "ok"],
+      ["Cloud / Web", "44", "6", "55%", "Lücke"],
+      ["Softwareentwicklung / UML", "38", "1", "11%", "kritisch"],
+      ["SQL / Datenbanken", "37", "4", "43%", "Lücke"],
+      ["Kundenberatung / Service", "30", "7", "93%", "gut"],
+      ["Entgelt / Personal", "26", "7", "100%", "gut"],
+      ["Projektmanagement", "22", "4", "73%", "ok"],
+      ["Betriebssysteme / Linux", "21", "8", "100%", "gut"],
+      ["Wirtschaft / WiSo", "18", "17", "100%", "gut"],
+    ];
+
+    const tbody = document.getElementById("coverageBody");
+    coverage.forEach(([topic, ihk, com, cov, status]) => {
+      const cls = status === "Lücke" ? "luecke" : status;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${topic}</td><td>${ihk}</td><td>${com}</td><td>${cov}</td>
+        <td><span class="pill ${cls}">${status}</span></td>`;
+      tbody.appendChild(tr);
+    });
+
+    Chart.defaults.font.family = "'DM Sans', system-ui, sans-serif";
+    Chart.defaults.color = "#5c564c";
+
+    new Chart(document.getElementById("examPie"), {
+      type: "doughnut",
+      data: {
+        labels: ["FISI AP2", "AP1", "FIAE AP2", "WiSo", "AP2 Sonstiges"],
+        datasets: [{ data: [29, 25, 25, 13, 1], backgroundColor: palette, borderWidth: 0 }],
+      },
+      options: {
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 12 } } },
+        cutout: "55%",
+      },
+    });
+
+    new Chart(document.getElementById("learnPie"), {
+      type: "doughnut",
+      data: {
+        labels: ["Ausbildung / Recht", "BWL / EBWL", "Hardware / Windows", "Linux / EST", "Entgelt / Personal", "Sicherheit / Umwelt"],
+        datasets: [{ data: [11, 5, 4, 4, 4, 2], backgroundColor: palette, borderWidth: 0 }],
+      },
+      options: {
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 10 } } },
+        cutout: "55%",
+      },
+    });
+
+    new Chart(document.getElementById("yearBar"), {
+      type: "bar",
+      data: {
+        labels: ["2021", "2022", "2023", "2024", "2025", "2026"],
+        datasets: [{
+          label: "IHK-Dokumente",
+          data: [12, 15, 23, 26, 13, 1],
+          backgroundColor: "#1d4e89",
+          borderRadius: 4,
+          maxBarThickness: 42,
+        }],
+      },
+      options: {
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#e7e0d2" } },
+        },
+        plugins: { legend: { display: false } },
+      },
+    });
+
+    new Chart(document.getElementById("topicBar"), {
+      type: "bar",
+      data: {
+        labels: [
+          "IT-Sicherheit", "Ausbildungsrecht", "Programmierung", "Netzwerke", "Hardware",
+          "Cloud / Web", "UML / SE", "SQL / DB", "Service", "Entgelt", "Projektmgmt", "Linux / OS", "WiSo / BWL",
+        ],
+        datasets: [
+          {
+            label: "IHK (Dokumente mit Treffer)",
+            data: [65, 55, 50, 46, 44, 44, 38, 37, 30, 26, 22, 21, 18],
+            backgroundColor: "#b42318",
+            borderRadius: 3,
+            maxBarThickness: 14,
+          },
+          {
+            label: "ComCave (Dokumente mit Treffer)",
+            data: [17, 16, 6, 11, 9, 6, 1, 4, 7, 7, 4, 8, 17],
+            backgroundColor: "#0f6b4c",
+            borderRadius: 3,
+            maxBarThickness: 14,
+          },
+        ],
+      },
+      options: {
+        indexAxis: "y",
+        scales: {
+          x: { beginAtZero: true, grid: { color: "#e7e0d2" }, ticks: { precision: 0 } },
+          y: { grid: { display: false } },
+        },
+        plugins: {
+          legend: { position: "top", align: "start", labels: { boxWidth: 12, padding: 16 } },
+        },
+      },
+    });
+  </script>
+</body>
+</html>
